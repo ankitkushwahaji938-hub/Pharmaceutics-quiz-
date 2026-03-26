@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmaceutics Quiz | AnkitStudyPoint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --accent: #00d4aa;
+    --accent2: #ff6b35;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --correct: #3fb950;
+    --wrong: #f85149;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 60px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .header h1 span { color: var(--accent); }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    max-width: 680px;
+    margin: 0 auto 24px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Quiz Card ── */
+  .quiz-card {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+  }
+
+  .q-number {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: clamp(15px, 3.5vw, 18px);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  /* ── Options ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,212,170,0.06);
+  }
+  .opt-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .opt-btn.correct { border-color: var(--correct); background: rgba(63,185,80,0.1); }
+  .opt-btn.correct .opt-letter { background: var(--correct); color: #000; }
+  .opt-btn.wrong { border-color: var(--wrong); background: rgba(248,81,73,0.1); }
+  .opt-btn.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── Explanation ── */
+  .explanation {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: rgba(0,212,170,0.07);
+    border-left: 3px solid var(--accent);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #c9d1d9;
+    display: none;
+  }
+  .explanation.show { display: block; }
+
+  /* ── Next Button ── */
+  .next-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    display: none;
+    transition: opacity 0.2s;
+  }
+  .next-btn:hover { opacity: 0.85; }
+  .next-btn.show { display: block; }
+
+  /* ── Result Screen ── */
+  #result-screen {
+    max-width: 680px;
+    margin: 0 auto;
+    display: none;
+    text-align: center;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 24px;
+  }
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 6px solid var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-total { font-size: 14px; color: var(--muted); }
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .result-msg { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 8px;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+  }
+  .stat-box:nth-child(1) .stat-num { color: var(--correct); }
+  .stat-box:nth-child(2) .stat-num { color: var(--wrong); }
+  .stat-box:nth-child(3) .stat-num { color: var(--accent2); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .retry-btn {
+    padding: 14px 40px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .retry-btn:hover { opacity: 0.85; }
+
+  .footer-tag {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-tag span { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">AnkitStudyPoint</div>
+  <h1>Pharmaceutics <span>Quiz</span></h1>
+  <p class="subtitle">D.Pharmacy First Year · 50 Questions · Medium–Hard</p>
+</div>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-info">
+    <span id="q-count">Question 1 of 50</span>
+    <span id="score-live">Score: 0</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:2%"></div></div>
+</div>
+
+<div class="quiz-card" id="quiz-screen">
+  <div class="q-number" id="q-number">Q1</div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="next-btn" id="next-btn">Next Question →</button>
+</div>
+
+<div id="result-screen">
+  <div class="result-card">
+    <div class="score-ring">
+      <div class="score-big" id="final-score">0</div>
+      <div class="score-total">out of 50</div>
+    </div>
+    <div class="result-title" id="result-title">Well Done!</div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-wrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat-box"><div class="stat-num" id="stat-pct">0%</div><div class="stat-label">Accuracy</div></div>
+    </div>
+    <button class="retry-btn" onclick="startQuiz()">Retry Quiz 🔄</button>
+  </div>
+</div>
+
+<div class="footer-tag">Made with ❤️ by <span>AnkitStudyPoint</span></div>
+
+<script>
+const questions = [
+  // ── Dosage Forms ──
+  { q:"Which of the following is NOT a solid dosage form?", opts:["Tablet","Capsule","Elixir","Powder"], ans:2, exp:"Elixir is a clear, sweetened liquid dosage form containing alcohol." },
+  { q:"Enteric-coated tablets are designed to dissolve in:", opts:["Mouth","Stomach","Small intestine","Large intestine"], ans:2, exp:"Enteric coating resists gastric acid and dissolves in the alkaline pH of the small intestine." },
+  { q:"Which coating is applied to mask bitter taste of tablets?", opts:["Enteric coating","Sugar coating","Film coating","Both B & C"], ans:3, exp:"Both sugar coating and film coating are used for taste masking." },
+  { q:"Hard gelatin capsules are filled with:", opts:["Only liquids","Only powders or granules","Powders, granules, or pellets","Only tablets"], ans:2, exp:"Hard gelatin capsules (HGC) are filled with dry formulations like powders, granules or pellets." },
+  { q:"Soft gelatin capsules contain:", opts:["Dry powder","Liquid or semi-solid fill","Only oils","Enteric material"], ans:1, exp:"Soft gelatin capsules (SGC/softgels) are filled with liquids or semi-solid materials." },
+
+  // ── Tablets ──
+  { q:"The process of converting powder into granules before tableting is called:", opts:["Milling","Granulation","Sieving","Blending"], ans:1, exp:"Granulation improves flowability and compressibility of powder before tablet compression." },
+  { q:"Which tablet defect occurs due to sticking of material to the punch face?", opts:["Capping","Lamination","Picking","Mottling"], ans:2, exp:"Picking occurs when tablet material sticks to the punch face, causing pits on the tablet surface." },
+  { q:"Capping in tablet manufacturing is caused by:", opts:["Too much binder","Insufficient lubrication","Excess fine powder / air entrapment","High compression force only"], ans:2, exp:"Capping is mainly due to excess fines or air entrapped during compression causing the top cap to separate." },
+  { q:"Which is an example of a directly compressible excipient?", opts:["Starch paste","Microcrystalline cellulose (MCC)","Gelatin solution","PVP solution"], ans:1, exp:"MCC (Avicel) is the classic directly compressible filler-binder used in direct compression." },
+  { q:"Binders in tablet formulation are used to:", opts:["Provide colour","Improve disintegration","Hold granules together","Reduce weight"], ans:2, exp:"Binders provide cohesion so granules and tablets hold together without crumbling." },
+
+  // ── Emulsions ──
+  { q:"An O/W emulsion is one where:", opts:["Oil is the continuous phase","Water is the continuous phase","Both are continuous","Neither is continuous"], ans:1, exp:"In Oil-in-Water (O/W) emulsion, oil droplets are dispersed in water (continuous phase)." },
+  { q:"Which test is used to identify the type of emulsion?", opts:["Rheology test","Miscibility / dilution test","Sedimentation test","Zeta potential test"], ans:1, exp:"Miscibility test: O/W emulsion is dilutable with water; W/O emulsion is dilutable with oil." },
+  { q:"HLB value required for a stable O/W emulsion is:", opts:["1–3","3–6","8–18","4–6"], ans:2, exp:"HLB 8–18 indicates hydrophilic emulsifiers suitable for O/W emulsions." },
+  { q:"Creaming in emulsions refers to:", opts:["Breaking of emulsion permanently","Upward migration of dispersed droplets","Change in colour","Increase in viscosity"], ans:1, exp:"Creaming is reversible separation (upward or downward migration) without coalescence of droplets." },
+  { q:"Which emulsifying agent is used in the preparation of liquid paraffin emulsion?", opts:["Tragacanth","Acacia","Methylcellulose","Polysorbate 80"], ans:1, exp:"Acacia (gum arabic) is the most commonly used natural emulsifier for liquid paraffin oral emulsion." },
+
+  // ── Suspensions ──
+  { q:"Caking in suspensions can be prevented by:", opts:["Increasing particle size","Using deflocculating agents","Using flocculating agents","Reducing viscosity"], ans:2, exp:"Flocculating agents form loose aggregates (flocs) that settle fast but are easily re-dispersed, preventing hard cake." },
+  { q:"Zeta potential of ±25–50 mV indicates:", opts:["Good stability","Poor stability","Flocculation","Coagulation"], ans:0, exp:"A zeta potential of ±25–50 mV indicates good electrostatic repulsion and physical stability." },
+  { q:"Sedimentation volume (F) of an ideal suspension should be:", opts:["0","0.5","Close to 1","Greater than 1"], ans:2, exp:"F close to 1 means minimal sediment and good suspension quality." },
+  { q:"Thixotropy is a property where a gel:", opts:["Sets permanently on shaking","Becomes fluid on shaking and re-gels on standing","Increases viscosity on shaking","Breaks down irreversibly"], ans:1, exp:"Thixotropy is a reversible sol-gel transformation exploited to provide good pourability and shelf stability." },
+  { q:"Which agent is commonly used as a suspending agent?", opts:["Sodium lauryl sulfate","Sorbitol","Sodium CMC","Polyethylene glycol"], ans:2, exp:"Sodium carboxymethyl cellulose (SCMC) is a widely used suspending/viscosity-increasing agent." },
+
+  // ── Solutions & Pharmaceutical Aids ──
+  { q:"Syrup BP contains sucrose in what concentration?", opts:["60% w/w","66.7% w/w","75% w/w","50% w/w"], ans:1, exp:"Syrup BP contains 66.7% w/w (about 85% w/v) sucrose in purified water." },
+  { q:"Alcohol used as a solvent in pharmaceutical preparations is:", opts:["Methanol","Isopropanol","Ethanol (95%)","Glycerol"], ans:2, exp:"Ethanol (95% v/v) is the pharmaceutical-grade alcohol used as a solvent and preservative." },
+  { q:"A co-solvent is used to:", opts:["Increase solubility of poorly soluble drugs","Decrease viscosity only","Replace water completely","Act as preservative only"], ans:0, exp:"Co-solvents like PEG, glycerol, and propylene glycol enhance solubility of water-insoluble drugs." },
+  { q:"Glycerin in pharmaceuticals acts as:", opts:["Only sweetener","Only humectant","Solvent, sweetener, and humectant","Only preservative"], ans:2, exp:"Glycerin (glycerol) is multifunctional: solvent, humectant, sweetener, and viscosity agent." },
+  { q:"Sodium benzoate acts as a preservative in the pH range:", opts:["2–5","6–8","8–10","Any pH"], ans:0, exp:"Sodium benzoate is effective at acidic pH (2–5) where undissociated benzoic acid predominates." },
+
+  // ── Suppositories ──
+  { q:"Ideal melting point of a suppository base is:", opts:["20–25°C","36–37°C","50–60°C","40–45°C"], ans:1, exp:"Suppository base should melt at body temperature (~36–37°C) to release the drug." },
+  { q:"Displacement value in suppository preparation is used to:", opts:["Calculate dose","Calculate amount of base displaced by drug","Determine melting point","Measure hardness"], ans:1, exp:"Displacement value tells how many parts of base are displaced by one part of drug." },
+  { q:"Cocoa butter (theobroma oil) shows which type of polymorphism?", opts:["Monomorphism","Dimorphism","Trimorphism","Tetramorphism"], ans:3, exp:"Cocoa butter exists in 4 polymorphic forms (α, β', β, γ); the stable β form is preferred." },
+  { q:"Witepsol is a:", opts:["Natural wax","Synthetic fatty base for suppositories","Water-soluble base","Polyethylene glycol base"], ans:1, exp:"Witepsol is a semi-synthetic triglyceride (adeps solidus) used as a suppository base." },
+  { q:"Rectal suppositories are typically what shape and weight?", opts:["Flat, 0.5g","Torpedo/bullet, 2g","Round, 4g","Oval, 1g"], ans:1, exp:"Adult rectal suppositories have torpedo or bullet shape weighing approximately 2g." },
+
+  // ── Sterilization ──
+  { q:"Autoclaving sterilizes at:", opts:["100°C, 10 min","121°C, 15 min at 15 psi","160°C, 1 hour","180°C, 30 min"], ans:1, exp:"Autoclaving uses saturated steam at 121°C under 15 psi pressure for 15–20 minutes." },
+  { q:"Dry heat sterilization is carried out at:", opts:["121°C","160°C for 1 hour","100°C","140°C for 30 min"], ans:1, exp:"Hot air oven dry-heat sterilization: 160°C for 1 hour or 170°C for 30 min." },
+  { q:"Sterilization by filtration is used for:", opts:["Heat-stable solutions","Heat-labile solutions","All injections","Solid dosage forms"], ans:1, exp:"Membrane filters (0.22 µm) are used to sterilize heat-sensitive solutions like antibiotics and sera." },
+  { q:"D-value in sterilization means:", opts:["Time to kill all organisms","Time to reduce organisms by 90% (1 log)","Dose of radiation","Depth of penetration"], ans:1, exp:"D-value (decimal reduction time) is the time/dose required to reduce microbial population by 90%." },
+  { q:"Gamma radiation sterilization uses radiation from:", opts:["X-rays only","Cobalt-60","Ultraviolet light","Beta particles"], ans:1, exp:"Cobalt-60 (⁶⁰Co) is the standard source of gamma radiation for terminal sterilization." },
+
+  // ── Isotonic Solutions ──
+  { q:"The osmotic pressure of blood plasma is equivalent to:", opts:["0.1% NaCl","0.45% NaCl","0.9% NaCl","1.8% NaCl"], ans:2, exp:"Normal saline (0.9% w/v NaCl) is isotonic with blood plasma (~308 mOsm/L)." },
+  { q:"A hypotonic solution when administered IV will cause RBCs to:", opts:["Crenate (shrink)","Lyse (haemolyse)","Remain unchanged","Agglutinate"], ans:1, exp:"Hypotonic solutions cause water to enter RBCs by osmosis, leading to swelling and haemolysis." },
+  { q:"Freezing point depression of blood is:", opts:["0°C","−0.52°C","−1.0°C","−0.9°C"], ans:1, exp:"Blood plasma freezes at −0.52°C; isotonic solutions must have the same freezing point depression." },
+  { q:"Which method is used to calculate tonicity adjustment?", opts:["Density method","E-value / sodium chloride equivalent method","pH adjustment","Viscosity method"], ans:1, exp:"The NaCl equivalent (E-value) method is most commonly used to adjust isotonicity." },
+
+  // ── Powders ──
+  { q:"Dusting powder particle size should be:", opts:["<125 µm","<180 µm","<250 µm","<500 µm"], ans:0, exp:"Dusting powders must pass through a 125 µm (120 mesh) sieve to avoid irritation on skin/wounds." },
+  { q:"Effervescent granules/powders contain:", opts:["Only citric acid","Only sodium bicarbonate","Citric acid + tartaric acid + sodium bicarbonate","Only tartaric acid"], ans:2, exp:"Effervescent formulations use a combination of acids (citric + tartaric) with sodium bicarbonate to produce CO₂." },
+  { q:"Which powder is used as a glidant in tablet formulations?", opts:["Starch","Colloidal silicon dioxide (Aerosil)","Magnesium stearate","Talc alone"], ans:1, exp:"Colloidal silica (Aerosil/Cab-O-Sil) improves powder flow as a glidant." },
+
+  // ── Unit Operations ──
+  { q:"The principle of size reduction in a ball mill is:", opts:["Cutting","Impact and attrition","Compression only","Shear only"], ans:1, exp:"Ball mills reduce particle size by impact (balls striking material) and attrition (grinding between balls)." },
+  { q:"Lyophilization (freeze-drying) involves:", opts:["Drying with hot air","Freezing then sublimation under vacuum","Spray drying","Drum drying"], ans:1, exp:"Freeze-drying: product is frozen, then water is removed by sublimation under reduced pressure." },
+  { q:"The purpose of a fluidised bed dryer is:", opts:["Size reduction","Fast and uniform drying","Sterilization","Granulation only"], ans:1, exp:"FBD provides efficient, uniform drying by suspending particles in a stream of warm air." },
+  { q:"Distillation is used to separate liquids based on difference in:", opts:["Solubility","Boiling point","Melting point","Density"], ans:1, exp:"Distillation separates components of a liquid mixture based on their different boiling points." },
+  { q:"Sieving is a method used for:", opts:["Liquid–liquid separation","Size separation of particles","Sterilization","Mixing"], ans:1, exp:"Sieving separates particles into different size fractions using wire mesh screens." },
+
+  // ── Extraction & Galenicals ──
+  { q:"A tincture is prepared by:", opts:["Boiling the drug","Percolation or maceration with alcohol","Distillation","Pressing the drug"], ans:1, exp:"Tinctures are hydroalcoholic preparations made by maceration or percolation of crude drugs." },
+  { q:"Maceration involves:", opts:["Continuous flow of solvent","Soaking drug in solvent for a defined period","Boiling the drug","Pressing plant material"], ans:1, exp:"In maceration, the crude drug is soaked in the solvent (menstruum) for a specific period with occasional stirring." },
+  { q:"Which of the following is a powdered extract?", opts:["Fluid extract","Dry/powdered extract","Soft extract","Tincture"], ans:1, exp:"Dry/powdered extracts are concentrated extracts evaporated to dryness and then powdered." },
+  { q:"Percolation differs from maceration in that:", opts:["It uses heat","Fresh solvent continuously passes through drug","It uses water only","Drug is boiled"], ans:1, exp:"Percolation uses a continuous fresh solvent flow through the drug bed ensuring better extraction efficiency." },
+  { q:"The menstruum in extraction refers to:", opts:["The extracted product","The solvent used for extraction","The residue left behind","The final dosage form"], ans:1, exp:"Menstruum is the pharmaceutical term for the solvent or solvent mixture used to extract active constituents." }
+];
+
+// ── State ──
+let shuffled = [], current = 0, score = 0, answered = false;
+
+function shuffle(arr) {
+  return arr.map(v=>({v,s:Math.random()})).sort((a,b)=>a.s-b.s).map(x=>x.v);
+}
+
+function startQuiz() {
+  shuffled = shuffle([...questions]);
+  current = 0; score = 0; answered = false;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('progress-wrap').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = shuffled[current];
+  document.getElementById('q-number').textContent = `Q${current + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-count').textContent = `Question ${current + 1} of 50`;
+  document.getElementById('score-live').textContent = `Score: ${score}`;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / 50) * 100}%`;
+
+  const expEl = document.getElementById('explanation');
+  expEl.classList.remove('show');
+  expEl.textContent = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.classList.remove('show');
+  nextBtn.textContent = current === 49 ? 'See Results 🎯' : 'Next Question →';
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[current];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+
+  if (selected === q.ans) {
+    btns[selected].classList.add('correct');
+    score++;
+  } else {
+    btns[selected].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+  }
+
+  const expEl = document.getElementById('explanation');
+  expEl.textContent = '💡 ' + q.exp;
+  expEl.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('score-live').textContent = `Score: ${score}`;
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  current++;
+  if (current >= 50) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+});
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  const pct = Math.round((score / 50) * 100);
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-wrong').textContent = 50 - score;
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  let title, msg;
+  if (pct >= 80) { title = '🏆 Excellent!'; msg = 'Outstanding performance! You are exam ready.'; }
+  else if (pct >= 60) { title = '👍 Good Job!'; msg = 'Good score. Revise weak areas and you will ace it.'; }
+  else if (pct >= 40) { title = '📚 Keep Studying'; msg = 'Need more practice. Go through your notes again.'; }
+  else { title = '💪 Don\'t Give Up!'; msg = 'Study harder and retry. You can do it!'; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+}
+
+startQuiz();
+</script>
+</body>
+</html>
